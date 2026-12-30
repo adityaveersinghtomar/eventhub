@@ -279,4 +279,4 @@ Ship in this order — each tier unblocks the next:
 | Unit | `tests/unit/bookingService.test.js` | `backend/src/services/bookingService.js` |
 | API | `tests/api/bookings.api.spec.js` | `backend/src/routes/`, `backend/src/validators/bookingValidator.js` |
 | Component | `tests/components/booking-ui.spec.js` | `frontend/app/bookings/page.tsx`, `frontend/app/bookings/[id]/page.tsx` |
-| E2E | `tests/booking-management.spec.js` | Full stack; use `rahulshetty1@gmail.com` / `rahulshetty1@yahoo.com` |
+| E2E | `tests/booking-management.spec.js` | Full stack; use environment-provided QA accounts |

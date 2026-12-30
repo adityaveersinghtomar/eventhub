@@ -1,12 +1,18 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL      = 'https://eventhub.rahulshettyacademy.com';
-const USER_EMAIL    = 'rahulshetty1@gmail.com';
-const USER_PASSWORD = 'Magiclife1!';
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL?.trim() || 'http://127.0.0.1:3000';
+const USER_EMAIL = process.env.TEST_USER_EMAIL;
+const USER_PASSWORD = process.env.TEST_USER_PASSWORD;
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 async function login(page) {
+  if (!USER_EMAIL || !USER_PASSWORD) {
+    throw new Error(
+      'TEST_USER_EMAIL and TEST_USER_PASSWORD must be set before running tests.',
+    );
+  }
+
   await page.goto(`${BASE_URL}/login`);
   await page.getByPlaceholder('you@email.com').fill(USER_EMAIL);
   await page.getByLabel('Password').fill(USER_PASSWORD);

@@ -28,8 +28,7 @@ eventhub/
 │   └── prisma/            # Schema + seed
 ├── tests/             # Playwright E2E tests
 ├── .claude/
-│   ├── commands/      # Custom slash commands (agents)
-│   └── docs/          # Skill documents (reference guides)
+│   └── skills/        # Reusable domain and QA skills
 └── playwright.config.ts
 ```
 
@@ -47,11 +46,12 @@ npx playwright test tests/<file>.spec.js --reporter=line  # Run single test
 
 ## Testing Conventions
 - Test files go in `tests/` as `<feature-name>.spec.js`
-- Follow guidelines in `.claude/docs/playwright-best-practices.md`
+- Follow guidelines in `.claude/skills/playwright-best-practices/SKILL.md`
 - Locator priority: data-testid > role > label/placeholder > ID > CSS class
 - No `page.waitForTimeout()` — use `expect().toBeVisible()`
 - Tests must be self-contained (login → action → assert)
-- Use test accounts: `rahulshetty1@gmail.com` / `Magiclife1!`
+- Use test accounts supplied through `TEST_USER_EMAIL` and `TEST_USER_PASSWORD`
+- Never commit real passwords or access tokens
 
 ## Key Business Rules
 - Max 6 user-created events (FIFO pruning on overflow)
@@ -69,8 +69,8 @@ npx playwright test tests/<file>.spec.js --reporter=line  # Run single test
 - `/test-strategy <scenarios>` — AI Test Architect: assigns tests to optimal pyramid layers
 
 ## Skill Documents
-- `.claude/docs/playwright-best-practices.md` — Playwright testing standards
-- `.claude/docs/eventhub-domain.md` — Domain knowledge and business rules
+- `.claude/skills/playwright-best-practices/SKILL.md` — Playwright testing standards
+- `.claude/skills/eventhub-domain/SKILL.md` — Domain knowledge and business rules
 
 ## Code Style
 - Backend: JavaScript with JSDoc, Express patterns

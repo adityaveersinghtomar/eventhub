@@ -67,5 +67,5 @@ Run `npm run seed` to insert:
 ### Test Accounts
 | Account    | Email                    | Password    |
 |------------|--------------------------|-------------|
-| Gmail User | rahulshetty1@gmail.com   | Magiclife1! |
-| Yahoo User | rahulshetty1@yahoo.com   | Magiclife1! |
+| Primary QA | qa-primary@example.com   | `<TEST_PASSWORD>` |
+| Secondary QA | qa-secondary@example.com | `<TEST_PASSWORD>` |

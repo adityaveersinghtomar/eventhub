@@ -79,6 +79,7 @@ npm run seed
 ```
 
 Inserts 10 sample events across 5 categories and 5 Indian cities.
+Set `SEED_PRIMARY_PASSWORD` and `SEED_SECONDARY_PASSWORD` in `backend/.env` before seeding; do not reuse production credentials.
 
 ### 7. Start both servers
 
@@ -104,6 +105,21 @@ npm run dev
 | `npm run migrate` | Run `prisma migrate dev` (interactive, creates migration files) |
 | `npm run db:push` | Push schema to DB without migration files (non-interactive) |
 | `npm run build` | Build the Next.js frontend for production |
+
+## QA and CI
+
+Run Playwright against a local or deployed environment:
+
+```bash
+PLAYWRIGHT_BASE_URL=http://localhost:3000 \
+TEST_USER_EMAIL=<TEST_USER_EMAIL> \
+TEST_USER_PASSWORD=<TEST_USER_PASSWORD> \
+npm run test
+```
+
+Never commit real test passwords or access tokens. Use placeholders in documentation and GitHub Actions secrets for CI.
+
+The repository includes GitHub Actions workflows for pull-request validation, production deployment, and post-deploy Playwright smoke tests. Configure a protected `production` environment and repository secrets before enabling deployment.
 
 ---
 

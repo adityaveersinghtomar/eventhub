@@ -145,8 +145,8 @@ import { test, expect } from '@playwright/test';
 const BASE_URL = 'http://localhost:3000';
 
 // Credentials as constants at top
-const USER_EMAIL = 'rahulshetty1@gmail.com';
-const USER_PASSWORD = 'Magiclife1!';
+const USER_EMAIL = process.env.TEST_USER_EMAIL;
+const USER_PASSWORD = process.env.TEST_USER_PASSWORD;
 
 // Reusable helpers
 async function login(page) {
@@ -263,8 +263,8 @@ const SIX_EVENTS_RESPONSE = {
 ### Test Users
 | User          | Email                       | Password    | Purpose          |
 |---------------|----------------------------|-------------|------------------|
-| Gmail User    | rahulshetty1@gmail.com     | Magiclife1! | Primary tester   |
-| Yahoo User    | rahulshetty1@yahoo.com     | Magiclife1! | Cross-user tests |
+| Primary QA    | qa-primary@example.com     | `<TEST_PASSWORD>` | Primary tester   |
+| Secondary QA  | qa-secondary@example.com   | `<TEST_PASSWORD>` | Cross-user tests |
 
 ---
 
