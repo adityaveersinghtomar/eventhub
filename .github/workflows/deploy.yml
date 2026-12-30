@@ -83,7 +83,7 @@ jobs:
     steps:
       # ── Checkout (needed for workflow context, actual code comes via git pull) ──
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # ── Configure SSH access ──────────────────────────────────────────────────
       # Writes the deploy key and populates known_hosts so all subsequent SSH
