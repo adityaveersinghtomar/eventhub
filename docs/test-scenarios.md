@@ -244,7 +244,7 @@ Scope: Booking Management (Flow 4 — View, Cancel, Clear, Refund Eligibility)
 ### TC-200: Cross-user booking access returns "Access Denied" (UI)
 **Category**: Security
 **Priority**: P0
-**Preconditions**: Two test accounts exist (rahulshetty1@gmail.com and rahulshetty1@yahoo.com); User A has a booking
+**Preconditions**: Two approved QA test accounts exist; User A has a booking
 **Steps**:
 1. Log in as User A, create a booking, note the booking ID
 2. Log out (clear localStorage JWT)

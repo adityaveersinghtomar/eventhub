@@ -13,8 +13,8 @@ const FEATURES = [
   { icon: '🤖', text: 'Built for Selenium, Playwright, RestAssured & more' },
 ];
 
-// Demo credentials used in sample tests — block these to nudge users to create their own
-const DEMO_EMAILS = ['rahulshetty1@gmail.com', 'rahulshetty1@yahoo.com'];
+// Block reserved demo addresses to nudge users to create isolated test accounts.
+const DEMO_EMAILS = ['qa-primary@example.com', 'qa-secondary@example.com'];
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -226,7 +226,7 @@ export default function LoginPage() {
 
               {demoWarning && (
                 <div className="rounded-lg bg-amber-50 border border-amber-300 px-4 py-3 text-sm text-amber-800 leading-relaxed">
-                  <p className="font-semibold mb-1">⚠️ Looks like you're using sample test credentials!</p>
+                  <p className="font-semibold mb-1">⚠️ Looks like you&apos;re using sample test credentials!</p>
                   <p>
                     Looks like you are directly running tests without changing credentials.{' '}
                     <Link href="/register" className="font-semibold underline hover:text-amber-900">
