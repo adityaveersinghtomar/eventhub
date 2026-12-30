@@ -1,11 +1,22 @@
+require('dotenv').config();
+
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 
 const prisma = new PrismaClient();
 
+const primaryPassword = process.env.SEED_PRIMARY_PASSWORD;
+const secondaryPassword = process.env.SEED_SECONDARY_PASSWORD;
+
+if (!primaryPassword || !secondaryPassword) {
+  throw new Error(
+    'SEED_PRIMARY_PASSWORD and SEED_SECONDARY_PASSWORD must be set before seeding.',
+  );
+}
+
 const testUsers = [
-  { email: 'rahulshetty1@gmail.com', password: 'Magiclife1!' },
-  { email: 'rahulshetty1@yahoo.com', password: 'Magiclife1!' },
+  { email: 'qa-primary@example.com', password: primaryPassword },
+  { email: 'qa-secondary@example.com', password: secondaryPassword },
 ];
 
 // 3 static (admin) events — always visible to all users, seats never decrement

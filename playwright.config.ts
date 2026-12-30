@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const baseURL =
+  process.env.PLAYWRIGHT_BASE_URL?.trim() || 'http://127.0.0.1:3000';
+
 export default defineConfig({
   testDir: './tests',
   timeout: 30_000,
@@ -9,7 +12,7 @@ export default defineConfig({
   reporter: 'html',
 
   use: {
-    baseURL: 'https://eventhub.rahulshettyacademy.com',
+    baseURL,
     headless: true,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
