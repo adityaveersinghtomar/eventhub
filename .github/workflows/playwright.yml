@@ -1,42 +1,129 @@
 name: Playwright QA
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
-  workflow_call:
-    secrets:
-      TEST_USER_EMAIL:
-        required: true
-      TEST_USER_PASSWORD:
-        required: true
-      PLAYWRIGHT_BASE_URL:
-        required: true
 
 concurrency:
   group: playwright-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "20"
+
 jobs:
   playwright:
-    name: Playwright smoke tests
-    runs-on: ubuntu-latest
+    name: Run all Playwright tests
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Run Playwright tests
-        run: npx playwright test --reporter=html,line
+
+    services:
+      mysql:
+        image: mysql:8.0
         env:
-          PLAYWRIGHT_BASE_URL: ${{ secrets.PLAYWRIGHT_BASE_URL }}
-          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-      - uses: actions/upload-artifact@v4
+          MYSQL_DATABASE: eventhub
+          MYSQL_USER: eventhub
+          MYSQL_PASSWORD: eventhub
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install test dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Prepare database
+        working-directory: backend
+        env:
+          DATABASE_URL: mysql://eventhub:eventhub@127.0.0.1:3306/eventhub
+          SEED_PRIMARY_PASSWORD: CiTestPassword123!
+          SEED_SECONDARY_PASSWORD: CiTestPassword123!
+          JWT_SECRET: ci-only-placeholder
+        run: |
+          npx prisma migrate deploy
+          npm run seed
+
+      - name: Start backend
+        working-directory: backend
+        env:
+          DATABASE_URL: mysql://eventhub:eventhub@127.0.0.1:3306/eventhub
+          PORT: "3001"
+          CORS_ORIGIN: http://127.0.0.1:3000
+          JWT_SECRET: ci-only-placeholder
+        run: |
+          npm start > /tmp/eventhub-backend.log 2>&1 &
+          echo $! > /tmp/eventhub-backend.pid
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Start frontend
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:3001/api
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3000 > /tmp/eventhub-frontend.log 2>&1 &
+          echo $! > /tmp/eventhub-frontend.pid
+
+      - name: Wait for application
+        run: |
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3001/api/health >/dev/null &&
+               curl --fail --silent http://127.0.0.1:3000 >/dev/null; then
+              echo "EventHub is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Backend log:"
+          cat /tmp/eventhub-backend.log
+          echo "Frontend log:"
+          cat /tmp/eventhub-frontend.log
+          exit 1
+
+      - name: Run all Playwright tests
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+          TEST_USER_EMAIL: qa-primary@example.com
+          TEST_USER_PASSWORD: CiTestPassword123!
+        run: npx playwright test --reporter=html,line
+
+      - name: Upload Playwright HTML report
+        uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: playwright-report-${{ github.run_id }}
-          path: playwright-report/
+          name: playwright-html-report-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
           retention-days: 30
