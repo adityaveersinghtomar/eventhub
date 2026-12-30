@@ -33,11 +33,8 @@
 name: Deploy – Production
 
 on:
-  # Auto-deploy when code is merged (pushed) to main
-  push:
-    branches: [main]
-
-  # Allow on-demand deploys from the GitHub Actions UI
+  # Deployment is manual until this repository has its own server secrets,
+  # production environment, domain, and rollback target.
   workflow_dispatch:
 
 # IMPORTANT: cancel-in-progress MUST be false for deployments.
@@ -78,7 +75,6 @@ jobs:
     # Configure protection rules at: Settings → Environments → production
     environment:
       name: production
-      url: https://eventhub.rahulshettyacademy.com   # ← update with your actual URL
 
     steps:
       # ── Checkout (needed for workflow context, actual code comes via git pull) ──
