@@ -47,7 +47,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: '21.7.1'
+  NODE_VERSION: "20"
 
 # ─────────────────────────────────────────────────────────────────────────────
 jobs:
@@ -59,11 +59,7 @@ jobs:
   # ╚═══════════════════════════════════════════════════════════════════════════
   pre-deploy-checks:
     name: Pre-deploy CI Checks
-    # Call the reusable CI workflow defined in ci.yml
     uses: ./.github/workflows/ci.yml
-    # `secrets: inherit` passes all secrets from this workflow to ci.yml
-    # so it can perform the SSH-based schema drift check
-    secrets: inherit
 
 
   # ╔═══════════════════════════════════════════════════════════════════════════
@@ -268,3 +264,9 @@ jobs:
           echo "Check the logs above to identify the failed step." >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Rollback instructions:** See the rollback guide in the repository README." >> $GITHUB_STEP_SUMMARY
+
+  post-deploy-qa:
+    name: Post-deploy Playwright QA
+    needs: deploy
+    uses: ./.github/workflows/playwright.yml
+    secrets: inherit
