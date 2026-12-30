@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 env:
-  NODE_VERSION: "22"
+  NODE_VERSION: "20"
 
 jobs:
   playwright:
@@ -48,12 +48,6 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-
-      - name: Install test dependencies
-        run: npm ci
-
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
 
       - name: Install backend dependencies
         run: npm ci
@@ -110,12 +104,20 @@ jobs:
           cat /tmp/eventhub-frontend.log
           exit 1
 
-      - name: Run all Playwright tests
-        env:
-          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
-          TEST_USER_EMAIL: qa-primary@example.com
-          TEST_USER_PASSWORD: CiTestPassword123!
-        run: npx playwright test --reporter=html,line
+      - name: Build Playwright Docker image
+        run: docker build --tag eventhub-playwright:${{ github.sha }} .
+
+      - name: Run all Playwright tests in Docker
+        run: |
+          mkdir -p playwright-report test-results
+          docker run --rm \
+            --network host \
+            -e PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 \
+            -e TEST_USER_EMAIL=qa-primary@example.com \
+            -e TEST_USER_PASSWORD=CiTestPassword123! \
+            -v "$PWD/playwright-report:/app/playwright-report" \
+            -v "$PWD/test-results:/app/test-results" \
+            eventhub-playwright:${{ github.sha }}
 
       - name: Upload Playwright HTML report
         uses: actions/upload-artifact@v4
